@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%92%A3%3C/text%3E%3C/svg%3E">
+<title>Bomba na Várzea — protótipo</title>
+<meta name="description" content="Bomba na Várzea: hero brawler 3v3 no celular e PC. Exploda caixotes, pegue brasas e acenda o fogão do seu time.">
+<meta name="theme-color" content="#1d1430">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="bomba-na-varzea-icone-quadrado.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1024" height="768"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="scorebar">
+      <div class="score team0"><span class="flame">🔥</span><span id="score0">0</span></div>
+      <div id="timer">2:30</div>
+      <div class="score team1"><span id="score1">0</span><span class="flame">🔥</span></div>
+    </div>
+    <div id="objective">Pegue brasas e entregue no seu fogão!</div>
+    <div id="playerbar">
+      <div id="hpbar"></div>
+      <div id="carry"></div><div id="powerbar"></div>
+      <div id="specialbar"><div id="specialfill"></div><span>ESPECIAL</span></div>
+    </div>
+    <button id="btnPause" class="iconbtn" aria-label="Pausar">⏸</button>
+    <button id="btnFullscreen" class="hidden" aria-label="Entrar em tela cheia">⛶ Tela cheia</button>
+    <div id="chatFeed" aria-live="polite"></div>
+    <button id="btnComm" class="hidden" aria-label="Frases, ping e silenciar chat" aria-expanded="false" title="Frases, ping e silenciar chat">💬</button>
+    <div id="quickBar" class="hidden" aria-label="Frases rápidas, ping e silenciar chat"></div>
+    <div id="banner" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+    <div id="rotateHint">📱 Campo maior deitado — vire o celular se quiser</div>
+  </div>
+
+  <div id="touch" class="hidden">
+    <div id="joy" class="ghost" aria-hidden="true"><div id="joyKnob"></div></div>
+    <div id="touchBtns">
+      <button id="tSpecial" class="tbtn small">★</button>
+      <button id="tAbility" class="tbtn small">✦</button>
+      <button id="tBomb" class="tbtn big">💣</button>
+    </div>
+  </div>
+
+  <section id="screen-menu" class="screen">
+    <div class="bunting" aria-hidden="true"></div>
+    <h1><span class="t1">BOMBA</span> <span class="amp">NA</span> <span class="t2">VÁRZEA</span></h1>
+    <p class="tagline">Na várzea do bairro: exploda caixotes, pegue brasas e acenda o fogão do seu time!</p>
+    <div class="menuBtns">
+      <button id="btnPlay" class="bigbtn primary">▶ Jogar 3v3</button>
+      <button id="btnTutorial" class="bigbtn">🎓 Tutorial</button>
+      <button id="btnOnline" class="bigbtn">🌐 Jogar com amigos (link)</button>
+      <button id="btnContinueRoom" class="bigbtn hidden">↩ Continuar na sala</button>
+      <button id="btnSettings" class="bigbtn ghost">⚙ Configurações</button>
+    </div>
+    <p class="hint">PC: WASD/setas move · Espaço ou clique planta bomba · Shift habilidade · E especial<br>
+    Celular: joystick flutuante (nasce onde o dedo toca, na metade esquerda) + botões na tela. Bots completam os times e são identificados.<br>
+    <strong>Protótipo v0.2.3</strong> · sala compartilhável por WhatsApp</p>
+  </section>
+
+  <section id="screen-hero" class="screen hidden">
+    <h2>Escolha seu herói</h2>
+    <div id="heroCards"></div>
+    <div class="row">
+      <button id="btnHeroBack" class="bigbtn ghost">← Voltar</button>
+      <button id="btnHeroGo" class="bigbtn primary">Entrar na arena ▶</button>
+    </div>
+  </section>
+
+  <section id="screen-online" class="screen hidden">
+    <h2>🎉 Sala com amigos</h2>
+    <p id="inviteBanner" class="tagline hidden"></p>
+    <p class="tagline">Crie uma sala, compartilhe o link no WhatsApp e joguem 3v3 no celular ou PC. Bots completam se faltar gente.</p>
+    <div class="onlineForm">
+      <label>Seu nome <input id="onlineName" maxlength="14" value="Jogador" autocomplete="nickname"></label>
+      <label>Time <select id="onlineTeam"><option value="junto">Junto de quem convidou</option><option value="contra">Contra quem convidou</option><option value="0">🟠 Laranja</option><option value="1">🟢 Verde</option></select></label>
+      <label>Herói <select id="onlineHero"><option value="0">Demolidora</option><option value="1">Corredor</option><option value="2">Engenheira</option><option value="3">Suporte</option></select></label>
+    </div>
+    <div id="joinActions" class="row">
+      <button id="btnCreateRoom" class="bigbtn primary">Criar sala</button>
+      <label class="codeLabel">Código <input id="roomCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase"></label>
+      <button id="btnJoinRoom" class="bigbtn">Entrar na sala</button>
+    </div>
+    <p id="onlineStatus" class="hint" aria-live="polite"></p>
+    <div id="roomInfo" class="hidden">
+      <div class="inviteBox">
+        <div>Código da sala: <strong id="roomCodeShow"></strong></div>
+        <label class="inviteLinkLabel">Link do convite <input id="inviteLink" readonly></label>
+        <div class="row shareRow">
+          <button id="btnShareWhats" class="bigbtn whatsapp">💬 Enviar no WhatsApp</button>
+          <button id="btnShareNative" class="bigbtn">📤 Outros apps</button>
+          <button id="btnCopyLink" class="bigbtn ghost">Copiar link</button>
+          <button id="btnCopyCode" class="bigbtn ghost">Copiar código</button>
+        </div>
+      </div>
+      <div id="roomPlayers" aria-live="polite"></div>
+      <div class="row">
+        <button id="btnReady" class="bigbtn">✅ Estou pronto</button>
+        <button id="btnStartOnline" class="bigbtn primary hidden">Começar partida ▶</button>
+        <button id="btnLeaveRoom" class="bigbtn ghost">Sair da sala</button>
+      </div>
+      <div id="lobbyChat">
+        <div class="chatHead"><strong>💬 Conversa da sala</strong><button id="btnMuteChat" class="smallbtn">Silenciar chat</button></div>
+        <div id="chatMessages" aria-live="polite"></div>
+        <form id="chatForm">
+          <input id="chatInput" maxlength="160" placeholder="Escreva para a sala..." autocomplete="off">
+          <button class="smallbtn primary" type="submit">Enviar</button>
+        </form>
+        <p class="hint">Na partida, toque em 💬 para frases rápidas, emotes, ping e silenciar chat. Para voz, façam chamada do grupo no WhatsApp em paralelo.</p>
+      </div>
+    </div>
+    <button id="btnOnlineBack" class="bigbtn ghost">← Voltar</button>
+  </section>
+
+  <section id="screen-settings" class="screen hidden">
+    <h2>Configurações</h2>
+    <label>Volume <input id="setVolume" type="range" min="0" max="100" value="70"></label>
+    <label class="check"><input id="setMute" type="checkbox"> Silenciar sons</label>
+    <label class="check"><input id="setShake" type="checkbox" checked> Tremida de tela</label>
+    <label class="check"><input id="setParticles" type="checkbox" checked> Partículas</label>
+    <label class="check"><input id="setTouch" type="checkbox"> Forçar controles de toque</label>
+    <label class="check"><input id="setAutoFullscreen" type="checkbox" checked> Tela cheia automática no celular</label>
+    <button id="btnSettingsBack" class="bigbtn primary">Salvar e voltar</button>
+  </section>
+
+  <section id="screen-result" class="screen hidden">
+    <h2 id="resultTitle">Vitória!</h2>
+    <p id="resultScore" class="tagline"></p>
+    <table id="resultTable"></table>
+    <div class="row">
+      <button id="btnAgain" class="bigbtn primary">↻ Jogar de novo</button>
+      <button id="btnChangeHero" class="bigbtn">Trocar herói</button>
+      <button id="btnMenu" class="bigbtn ghost">Menu</button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen hidden">
+    <h2>Pausado</h2>
+    <button id="btnResume" class="bigbtn primary">Continuar</button>
+    <button id="btnPauseFullscreen" class="bigbtn hidden">⛶ Tela cheia</button>
+    <button id="btnPauseExitFullscreen" class="bigbtn hidden">⛶ Sair da tela cheia</button>
+    <button id="btnQuit" class="bigbtn ghost">Sair da partida</button>
+  </section>
+</div>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

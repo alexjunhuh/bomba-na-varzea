@@ -1,0 +1,15 @@
+{
+  "description": "Protótipo compartilhável Bomba na Várzea: hero brawler 3v3 na várzea do bairro, com sala por link, chat e bots.",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "bomba-na-varzea",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/sim.test.js && node tests/online-check.js && node tests/touch-check.js",
+    "test:touch": "node tests/touch-check.js"
+  },
+  "version": "0.2.3"
+}
