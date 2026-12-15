@@ -228,3 +228,6 @@ body.in-match #app{-webkit-user-select:none;user-select:none;-webkit-touch-callo
   #toast{top:calc(54px + env(safe-area-inset-top) + 75vw + 116px)}
 }
 body.in-room #btnLeaveRoom{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:30;min-height:44px;padding:8px 16px;font-size:16px}
+
+/* v0.2.4 — paisagem: canvas ocupa a tela inteira (sem faixas pretas dos lados) */
+body.wide-canvas canvas{width:100vw;height:var(--app-h,100dvh);aspect-ratio:auto;border-radius:0;box-shadow:none}

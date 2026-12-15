@@ -4,7 +4,10 @@ const Sim = window.BrasaSim;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const TILE_PX = 64, OX = (1024 - Sim.W * TILE_PX) / 2, OY = 56;
+const TILE_PX = 64, OY = 56;
+/* v0.2.4 — tela cheia na horizontal: em paisagem o canvas estica na largura
+   (campo continua centrado e do mesmo tamanho; as laterais viram cenário). */
+let VW = 1024, OX = (VW - Sim.W * TILE_PX) / 2;
 const settings = JSON.parse(localStorage.getItem('brasa-settings') || '{}');
 settings.volume = settings.volume != null ? settings.volume : 70;
 settings.shake = settings.shake !== false; settings.particles = settings.particles !== false;
@@ -458,8 +461,17 @@ function syncViewportHeight() {
   const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
   document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
 }
+function fitCanvasToScreen() {
+  const app = $('app');
+  const w = (app && app.clientWidth) || window.innerWidth, h = (app && app.clientHeight) || window.innerHeight;
+  const wide = isLandscape() && h > 0 && w / h > 4 / 3 + 0.02;
+  const target = wide ? Math.max(1024, Math.min(2200, Math.round(768 * w / h))) : 1024;
+  document.body.classList.toggle('wide-canvas', wide);
+  if (canvas.width !== target) { canvas.width = target; VW = target; OX = (VW - Sim.W * TILE_PX) / 2; }
+}
 function onViewportSettled() {
   syncViewportHeight();
+  fitCanvasToScreen();
   const land = isLandscape();
   if (land !== lastOrientationLandscape) {
     const wasLandscape = lastOrientationLandscape;
@@ -484,6 +496,8 @@ window.addEventListener('orientationchange', () => { resetJoystick('orientationc
 window.addEventListener('resize', scheduleViewportCheck);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleViewportCheck);
 syncViewportHeight();
+fitCanvasToScreen();
+document.addEventListener('fullscreenchange', scheduleViewportCheck);
 
 /* ---------- online compartilhável (link/WhatsApp + chat) ---------- */
 async function api(path, body) {
@@ -1025,13 +1039,13 @@ function drawFlame(c, x, y, r, t) {
 }
 
 function draw(snap, time) {
-  ctx.clearRect(0, 0, 1024, 768);
+  ctx.clearRect(0, 0, VW, 768);
   const grad = ctx.createLinearGradient(0, 0, 0, 800);
   grad.addColorStop(0, '#2a1b4a'); grad.addColorStop(1, '#1d1430');
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 768);
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, VW, 768);
   // bandeirinhas
   const cols = ['#ff6b9d', '#ffb703', '#2ec4b6', '#7b5ea7'];
-  for (let i = 0; i < 26; i++) { ctx.fillStyle = cols[i % 4]; ctx.beginPath(); const x = i * 40; ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 20, 30); ctx.fill(); }
+  for (let i = 0, n = Math.ceil(VW / 40) + 1; i < n; i++) { ctx.fillStyle = cols[i % 4]; ctx.beginPath(); const x = i * 40; ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 20, 30); ctx.fill(); }
   if (!snap) return;
   ctx.save();
   if (shake > 0.2) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -1174,11 +1188,11 @@ function draw(snap, time) {
   ctx.textBaseline = 'alphabetic';
   ctx.restore();
   if (snap.phase === 'countdown') {
-    ctx.fillStyle = 'rgba(20,12,38,.45)'; ctx.fillRect(0, 0, 1024, 768);
+    ctx.fillStyle = 'rgba(20,12,38,.45)'; ctx.fillRect(0, 0, VW, 768);
     ctx.fillStyle = '#ffd166'; ctx.font = '900 130px Segoe UI'; ctx.textAlign = 'center';
-    ctx.fillText(Math.ceil(snap.countdown), 512, 400);
+    ctx.fillText(Math.ceil(snap.countdown), VW / 2, 400);
     ctx.font = '800 28px Segoe UI'; ctx.fillStyle = '#fff';
-    ctx.fillText('Pegue brasas 🔥 e entregue no seu fogão!', 512, 460);
+    ctx.fillText('Pegue brasas 🔥 e entregue no seu fogão!', VW / 2, 460);
   }
 }
 
