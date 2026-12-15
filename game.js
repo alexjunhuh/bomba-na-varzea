@@ -543,8 +543,8 @@ async function createRoom() {
   } catch (e) { setOnlineStatus('Não consegui criar a sala: ' + e.message + ' (o servidor está rodando? Veja o README.)'); }
 }
 async function joinRoom() {
+  const code = $('roomCode').value.trim().toUpperCase();
   try {
-    const code = $('roomCode').value.trim().toUpperCase();
     if (!code) { setOnlineStatus('Digite o código ou abra o link do convite.'); return; }
     selectedHero = +$('onlineHero').value;
     const res = await api('/api/room/join', { code, name: $('onlineName').value || 'Jogador', hero: selectedHero, teamPref: chosenTeamPref(), inviteTeam: inviteTeamFromUrl });
@@ -552,7 +552,20 @@ async function joinRoom() {
     setOnlineStatus(res.teamFallback
       ? 'O time que você escolheu estava cheio — você entrou no outro time. Marque “Estou pronto”!'
       : 'Você entrou no time ' + (res.team === 1 ? '🟢 Verde' : '🟠 Laranja') + '! Marque “Estou pronto” ou aguarde o anfitrião começar.');
-  } catch (e) { setOnlineStatus('Não consegui entrar: ' + e.message); }
+  } catch (e) {
+    // Convite de sala que não existe mais (servidor reiniciou ou a sala fechou): sai do modo convite e oferece sala nova
+    if (/encontrad/i.test(e.message || '') && document.body.classList.contains('invite-mode')) { sairDoConvite('A sala ' + code + ' já fechou (o convite expirou). Crie uma sala nova aqui e mande o link de novo para os amigos.'); return; }
+    setOnlineStatus('Não consegui entrar: ' + e.message);
+  }
+}
+function sairDoConvite(msg) {
+  document.body.classList.remove('invite-mode');
+  $('inviteBanner').classList.add('hidden');
+  $('btnJoinRoom').textContent = 'Entrar na sala';
+  $('roomCode').value = '';
+  inviteTeamFromUrl = null;
+  try { const u = new URL(location.href); u.searchParams.delete('sala'); u.searchParams.delete('room'); u.searchParams.delete('time'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+  setOnlineStatus(msg || '');
 }
 async function reconnectRoom(session) {
   const res = await api('/api/room/reconnect', { code: session.code, playerId: session.playerId, token: session.token });
@@ -667,6 +680,7 @@ async function leaveRoom() {
   $('roomInfo').classList.add('hidden');
   $('joinActions').classList.remove('hidden');
   document.body.classList.remove('in-room');
+  if (document.body.classList.contains('invite-mode')) sairDoConvite('');
   history.replaceState(null, '', location.pathname);
   show('menu');
 }
@@ -1230,7 +1244,7 @@ $('btnHeroBack').onclick = () => show('menu');
 $('btnHeroGo').onclick = () => { requestGameFullscreen('hero-go'); const t = $('btnHeroGo').dataset.tutorial === '1'; $('btnHeroGo').dataset.tutorial = ''; startLocal(t); };
 $('btnOnline').onclick = () => show('online');
 $('btnContinueRoom').onclick = async () => { const session=savedSession(); if(!session) return; show('online'); try{ await reconnectRoom(session); }catch(e){ clearOnlineSession(); setOnlineStatus('Sessão expirada. Crie ou entre em outra sala.'); } };
-$('btnOnlineBack').onclick = () => show('menu');
+$('btnOnlineBack').onclick = () => { if (document.body.classList.contains('invite-mode')) sairDoConvite(''); show('menu'); };
 $('btnReady').onclick = () => {
   const me = online && online.lobby && online.lobby.players[myId];
   if (!me || !me.ready) requestGameFullscreen('ready'); // gesto de entrada: ao ficar pronto
@@ -1267,7 +1281,7 @@ $('btnSettingsBack').onclick = () => {
 };
 $('btnPause').onclick = togglePause;
 $('btnResume').onclick = togglePause;
-$('btnQuit').onclick = () => { paused = false; mode = 'menu'; state = null; show('menu'); };
+$('btnQuit').onclick = () => { paused = false; if (online) { leaveRoom(); return; } mode = 'menu'; state = null; show('menu'); };
 $('btnAgain').onclick = async () => {
   if (online) {
     requestGameFullscreen('again-online'); // gesto de entrada também na revanche online

@@ -227,3 +227,4 @@ body.in-match #app{-webkit-user-select:none;user-select:none;-webkit-touch-callo
   #playerbar{top:calc(54px + env(safe-area-inset-top) + 75vw + 8px)}
   #toast{top:calc(54px + env(safe-area-inset-top) + 75vw + 116px)}
 }
+body.in-room #btnLeaveRoom{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:30;min-height:44px;padding:8px 16px;font-size:16px}
