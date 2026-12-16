@@ -11,7 +11,7 @@ const path = require('path');
 const crypto = require('crypto');
 const Sim = require('./sim.js');
 
-const VERSION = '0.2.8';
+const VERSION = '0.2.9';
 const INPUT_TTL_MS = 750; // sem pacote de input por ~0,75s, o vetor zera (aba oculta etc.)
 const ROOT = __dirname;
 const PUBLIC_FILES = new Map([
