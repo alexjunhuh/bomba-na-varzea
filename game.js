@@ -8,6 +8,29 @@ const TILE_PX = 64, OY = 56;
 /* v0.2.4 — tela cheia na horizontal: em paisagem o canvas estica na largura
    (campo continua centrado e do mesmo tamanho; as laterais viram cenário). */
 let VW = 1024, OX = (VW - Sim.W * TILE_PX) / 2;
+/* v0.2.5 — câmera com zoom no celular deitado: o campo ocupa a largura da tela
+   e a câmera segue o seu herói (estilo Brawl Stars). No PC e em pé fica igual. */
+const cam = { z: 1, x: 512, y: 384, ready: false };
+function camZoomTarget() {
+  if (!document.body.classList.contains('wide-canvas') || !isCoarseTouch()) return 1;
+  return Math.max(1, Math.min(1.6, VW * 0.92 / (Sim.W * TILE_PX)));
+}
+function updateCamera(snap) {
+  const z = camZoomTarget();
+  const me = snap && snap.players && snap.players[myId];
+  let tx = VW / 2, ty = 384;
+  if (z > 1 && me) { tx = OX + me.x * TILE_PX; ty = OY + me.y * TILE_PX; }
+  const hw = VW / (2 * z), hh = 384 / z;
+  const fx0 = OX, fx1 = OX + Sim.W * TILE_PX;
+  tx = fx1 - fx0 <= 2 * hw ? (fx0 + fx1) / 2 : Math.max(fx0 + hw, Math.min(fx1 - hw, tx));
+  ty = Math.max(hh, Math.min(768 - hh, ty));
+  if (!cam.ready || Math.abs(cam.z - z) > 0.3) { cam.x = tx; cam.y = ty; cam.z = z; cam.ready = true; }
+  else { cam.x += (tx - cam.x) * 0.15; cam.y += (ty - cam.y) * 0.15; cam.z += (z - cam.z) * 0.15; }
+}
+function applyCamera(c) {
+  if (cam.z === 1 && cam.x === VW / 2 && cam.y === 384) return;
+  c.translate(VW / 2, 384); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
+}
 const settings = JSON.parse(localStorage.getItem('brasa-settings') || '{}');
 settings.volume = settings.volume != null ? settings.volume : 70;
 settings.shake = settings.shake !== false; settings.particles = settings.particles !== false;
@@ -19,7 +42,7 @@ let state = null, myId = 0, selectedHero = 0, paused = false;
 let particles = [], floaters = [], shake = 0, lastTs = 0, fps = 60, frameCount = 0, fpsTimer = 0;
 let tutorialStep = 0, tutorialDone = false;
 const keys = {};
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 const touchInput = { mx: 0, my: 0 };
 /* Joystick flutuante (v0.2.3): nasce onde o dedo toca na metade esquerda. */
 const joystick = { active: false, pointerId: null, pointerType: null, originX: 0, originY: 0, x: 0, y: 0, lastReset: null };
@@ -853,8 +876,9 @@ function sendPingAtMe() {
 }
 function arenaPointFromEvent(e) {
   const rect = canvas.getBoundingClientRect();
-  const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
-  const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+  let cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  let cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+  cx = (cx - VW / 2) / cam.z + cam.x; cy = (cy - 384) / cam.z + cam.y;
   const x = (cx - OX) / TILE_PX, y = (cy - OY) / TILE_PX;
   return { x, y, inside: x >= 0 && x <= Sim.W && y >= 0 && y <= Sim.H };
 }
@@ -1048,6 +1072,7 @@ function draw(snap, time) {
   for (let i = 0, n = Math.ceil(VW / 40) + 1; i < n; i++) { ctx.fillStyle = cols[i % 4]; ctx.beginPath(); const x = i * 40; ctx.moveTo(x, 0); ctx.lineTo(x + 40, 0); ctx.lineTo(x + 20, 30); ctx.fill(); }
   if (!snap) return;
   ctx.save();
+  updateCamera(snap); applyCamera(ctx);
   if (shake > 0.2) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   // gramado de várzea (quadriculado + linhas de campo de bairro)
   for (let y = 0; y < Sim.H; y++) for (let x = 0; x < Sim.W; x++) {

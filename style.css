@@ -231,3 +231,4 @@ body.in-room #btnLeaveRoom{position:fixed;top:max(12px,env(safe-area-inset-top))
 
 /* v0.2.4 — paisagem: canvas ocupa a tela inteira (sem faixas pretas dos lados) */
 body.wide-canvas canvas{width:100vw;height:var(--app-h,100dvh);aspect-ratio:auto;border-radius:0;box-shadow:none}
+body.wide-canvas #touchBtns .tbtn{opacity:.78}body.wide-canvas #joy{opacity:.8}
