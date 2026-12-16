@@ -19,7 +19,7 @@ let state = null, myId = 0, selectedHero = 0, paused = false;
 let particles = [], floaters = [], shake = 0, lastTs = 0, fps = 60, frameCount = 0, fpsTimer = 0;
 let tutorialStep = 0, tutorialDone = false;
 const keys = {};
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 const touchInput = { mx: 0, my: 0 };
 /* Joystick flutuante (v0.2.3): nasce onde o dedo toca na metade esquerda. */
 const joystick = { active: false, pointerId: null, pointerType: null, originX: 0, originY: 0, x: 0, y: 0, lastReset: null };

@@ -1,4 +1,4 @@
-# Bomba na Várzea — protótipo jogável v0.2.3
+# Bomba na Várzea — protótipo jogável v0.2.4
 
 > Renomeado por decisão do BrasTrend (antes Brasa & Bloco), sem mudar conceito/mecânicas aprovadas.
 
