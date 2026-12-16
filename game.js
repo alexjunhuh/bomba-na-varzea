@@ -13,7 +13,7 @@ let VW = 1024, OX = (VW - Sim.W * TILE_PX) / 2;
 const cam = { z: 1, x: 512, y: 384, ready: false };
 function camZoomTarget() {
   if (!document.body.classList.contains('wide-canvas') || !isCoarseTouch()) return 1;
-  return Math.max(1, Math.min(1.6, VW * 0.92 / (Sim.W * TILE_PX)));
+  return Math.max(1, Math.min(2.6, VW / (Sim.W * TILE_PX)));
 }
 function updateCamera(snap) {
   const z = camZoomTarget();
@@ -42,7 +42,7 @@ let state = null, myId = 0, selectedHero = 0, paused = false;
 let particles = [], floaters = [], shake = 0, lastTs = 0, fps = 60, frameCount = 0, fpsTimer = 0;
 let tutorialStep = 0, tutorialDone = false;
 const keys = {};
-const VERSION = '0.2.5';
+const VERSION = '0.2.6';
 const touchInput = { mx: 0, my: 0 };
 /* Joystick flutuante (v0.2.3): nasce onde o dedo toca na metade esquerda. */
 const joystick = { active: false, pointerId: null, pointerType: null, originX: 0, originY: 0, x: 0, y: 0, lastReset: null };
@@ -488,7 +488,7 @@ function fitCanvasToScreen() {
   const app = $('app');
   const w = (app && app.clientWidth) || window.innerWidth, h = (app && app.clientHeight) || window.innerHeight;
   const wide = isLandscape() && h > 0 && w / h > 4 / 3 + 0.02;
-  const target = wide ? Math.max(1024, Math.min(2200, Math.round(768 * w / h))) : 1024;
+  const target = wide ? Math.max(1024, Math.min(2600, Math.round(768 * w / h))) : 1024;
   document.body.classList.toggle('wide-canvas', wide);
   if (canvas.width !== target) { canvas.width = target; VW = target; OX = (VW - Sim.W * TILE_PX) / 2; }
 }
