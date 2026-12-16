@@ -42,7 +42,7 @@ let state = null, myId = 0, selectedHero = 0, paused = false;
 let particles = [], floaters = [], shake = 0, lastTs = 0, fps = 60, frameCount = 0, fpsTimer = 0;
 let tutorialStep = 0, tutorialDone = false;
 const keys = {};
-const VERSION = '0.2.7';
+const VERSION = '0.2.8';
 const touchInput = { mx: 0, my: 0 };
 /* Joystick flutuante (v0.2.3): nasce onde o dedo toca na metade esquerda. */
 const joystick = { active: false, pointerId: null, pointerType: null, originX: 0, originY: 0, x: 0, y: 0, lastReset: null };
@@ -1369,4 +1369,31 @@ window.__brasa = {
   p.style.cssText = 'background:rgba(255,183,3,.15);border:1px solid #ffb703;border-radius:10px;padding:8px 10px;margin:8px auto;max-width:520px';
   p.innerHTML = '📱 <b>Tela cheia no iPhone:</b> toque em Compartilhar <b>⬆</b> e depois em <b>"Adicionar à Tela de Início"</b>. O jogo abre como app, sem a barra do Safari.';
   const tag = menu.querySelector('.tagline'); (tag && tag.parentNode === menu ? tag : menu.firstChild).after(p);
+})();
+
+/* v0.2.8 — iPhone no Safari, deitado e com a barra visível: aviso grande com seta
+   para o menu ☰ / aA ("Ocultar Barra de Ferramentas"). Some sozinho quando a barra some. */
+(function iphoneBarCoach() {
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  if (!iphone || standalone) return;
+  const el = document.createElement('div');
+  el.id = 'barCoach';
+  el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;background:rgba(20,12,38,.72);color:#fff;font:800 20px system-ui,sans-serif;text-align:center';
+  el.innerHTML = '<div style="position:absolute;left:18px;top:6px;font-size:54px;line-height:1;animation:bcPulse 1s infinite alternate">⬆</div>' +
+    '<div style="position:absolute;left:84px;top:18px;right:16px;text-align:left;max-width:560px">Para jogar em <span style="color:#ffd166">tela cheia</span>: toque em <b style="background:#fff;color:#1d1430;border-radius:6px;padding:0 6px">☰</b> ou <b style="background:#fff;color:#1d1430;border-radius:6px;padding:0 6px">aA</b> lá em cima e escolha <span style="color:#ffd166">“Ocultar Barra de Ferramentas”</span>.</div>' +
+    '<button id="barCoachOk" style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:800 18px system-ui;padding:10px 22px;border-radius:14px;border:0;background:#ffb703;color:#2a1b00">Agora não</button>' +
+    '<style>@keyframes bcPulse{from{transform:translateY(0)}to{transform:translateY(-8px)}}</style>';
+  document.body.appendChild(el);
+  let dismissed = false;
+  el.querySelector('#barCoachOk').onclick = () => { dismissed = true; el.style.display = 'none'; };
+  function barsVisible() {
+    const land = window.innerWidth > window.innerHeight;
+    const shortSide = Math.min(screen.width, screen.height);
+    return land && window.innerHeight < shortSide - 30;
+  }
+  function check() { el.style.display = (!dismissed && barsVisible()) ? 'block' : 'none'; }
+  window.addEventListener('resize', () => setTimeout(check, 250));
+  window.addEventListener('orientationchange', () => setTimeout(check, 400));
+  setTimeout(check, 600);
 })();

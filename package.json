@@ -11,5 +11,5 @@
     "test": "node tests/sim.test.js && node tests/online-check.js && node tests/touch-check.js",
     "test:touch": "node tests/touch-check.js"
   },
-  "version": "0.2.7"
+  "version": "0.2.8"
 }
