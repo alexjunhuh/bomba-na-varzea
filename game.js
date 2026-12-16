@@ -13,7 +13,7 @@ let VW = 1024, OX = (VW - Sim.W * TILE_PX) / 2;
 const cam = { z: 1, x: 512, y: 384, ready: false };
 function camZoomTarget() {
   if (!document.body.classList.contains('wide-canvas') || !isCoarseTouch()) return 1;
-  return Math.max(1, Math.min(2.6, VW / (Sim.W * TILE_PX)));
+  return Math.max(1, Math.min(1.3, VW / (Sim.W * TILE_PX)));
 }
 function updateCamera(snap) {
   const z = camZoomTarget();
@@ -42,7 +42,7 @@ let state = null, myId = 0, selectedHero = 0, paused = false;
 let particles = [], floaters = [], shake = 0, lastTs = 0, fps = 60, frameCount = 0, fpsTimer = 0;
 let tutorialStep = 0, tutorialDone = false;
 const keys = {};
-const VERSION = '0.2.6';
+const VERSION = '0.2.7';
 const touchInput = { mx: 0, my: 0 };
 /* Joystick flutuante (v0.2.3): nasce onde o dedo toca na metade esquerda. */
 const joystick = { active: false, pointerId: null, pointerType: null, originX: 0, originY: 0, x: 0, y: 0, lastReset: null };
@@ -1356,3 +1356,17 @@ window.__brasa = {
   get pingArmed() { return pingArmed; },
   armPing: () => { pingArmed = true; },
 };
+
+/* v0.2.7 — iPhone no Safari: a Apple não deixa site entrar em tela cheia.
+   Mostra no menu como instalar na Tela de Início (abre sem barra). */
+(function iphoneFullscreenHint() {
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+  if (!iphone || standalone) return;
+  const menu = document.getElementById('screen-menu'); if (!menu) return;
+  const p = document.createElement('p');
+  p.className = 'hint'; p.id = 'iphoneHint';
+  p.style.cssText = 'background:rgba(255,183,3,.15);border:1px solid #ffb703;border-radius:10px;padding:8px 10px;margin:8px auto;max-width:520px';
+  p.innerHTML = '📱 <b>Tela cheia no iPhone:</b> toque em Compartilhar <b>⬆</b> e depois em <b>"Adicionar à Tela de Início"</b>. O jogo abre como app, sem a barra do Safari.';
+  const tag = menu.querySelector('.tagline'); (tag && tag.parentNode === menu ? tag : menu.firstChild).after(p);
+})();
